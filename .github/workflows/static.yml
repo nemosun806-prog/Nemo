@@ -1,0 +1,36 @@
+name: Publish Xiaoba game
+on:
+  push:
+    branches: [main]
+    paths: [xiaoba-game.zip, .github/workflows/static.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Extract and verify the game
+        run: |
+          unzip -q xiaoba-game.zip -d _site
+          test -s _site/index.html
+          test -s _site/styles.css
+          test -s _site/dist/bundle.js
+          test -s _site/src/lobbyMascot.js
+          test -s _site/assets/images/lobby_bg.jpeg
+          test -s _site/assets/audio/bgm_logistics.mp3
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment
